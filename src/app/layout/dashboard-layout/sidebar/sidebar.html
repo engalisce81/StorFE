@@ -1,0 +1,46 @@
+<aside class="sidebar" [class.collapsed]="isCollapsed()">
+
+  <button class="toggle-btn" (click)="toggleSidebar()" [title]="isCollapsed() ? 'توسيع' : 'طي'">
+    <i class="fa-solid fa-chevron-right"></i>
+  </button>
+
+  @if (!isCollapsed()) {
+    <div class="logo">
+      <div class="logo-ar">مهابة</div>
+      <div class="logo-en">M A H A B A</div>
+    </div>
+  } @else {
+    <div class="logo-mini">
+      <span>م</span>
+    </div>
+  }
+
+  <nav class="nav">
+    @for (item of navItems; track item.id) {
+      <a
+        class="nav-item"
+        [routerLink]="item.route"
+        routerLinkActive="active" 
+        [class.accent]="item.accent"
+      >
+        <i class="nav-icon {{ item.icon }}"></i>
+
+        @if (!isCollapsed()) {
+          <span class="nav-label">{{ item.label }}</span>
+        } @else {
+          <span class="tooltip">{{ item.label }}</span>
+        }
+      </a>
+    }
+  </nav>
+
+  <div class="logout-section">
+    <button class="logout-btn" (click)="logout()">
+      <i class="fa-solid fa-right-from-bracket logout-icon"></i>
+      @if (!isCollapsed()) {
+        <span class="logout-label">تسجيل الخروج</span>
+      }
+    </button>
+  </div>
+
+</aside>

@@ -1,0 +1,855 @@
+/* =======================================================
+   🎨 GLOBAL VARIABLES, RESET & COMMON STYLES
+   ====================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;700&display=swap');
+
+:root {
+  /* ── Backgrounds ── */
+  --primary: #0d3310;
+  --bg-header: rgba(99, 153, 34, 0.55);
+  --bg-scrolled: rgba(59, 109, 17, 0.95);
+  --bg-mobile-menu: #1a5210;
+  --bg-btn: rgba(255, 255, 255, 0.08);
+  --bg-user-dropdown: #1b5e20;
+  --surface: #fcfdfc;
+  --input-border: #d1d5db;
+
+
+  /* ── Accent & Borders ── */
+  --accent: #7ab53a;
+  --border-header: rgba(255, 255, 255, 0.15);
+  --border-dropdown: rgba(255, 255, 255, 0.1);
+  --border-mobile-link: rgba(255, 255, 255, 0.05);
+
+  /* ── Text ── */
+  --color-white: #ffffff;
+  --color-text-muted: #d4edb0;
+
+  /* ── Shadows ── */
+  --shadow-header: rgba(0, 0, 0, 0.2);
+  --shadow-scrolled: rgba(0, 0, 0, 0.3);
+  --shadow-btn-hover: rgba(122, 181, 58, 0.5);
+
+  /* ── Misc ── */
+  --radius-full: 999px;
+  --radius-header: 24px;
+  --radius-scrolled: 0 0 20px 20px;
+
+  --textarea-bg: #ffffff;
+  --textarea-border: #d1d5db;
+  --textarea-focus-border: #7ab53a;
+  --textarea-focus-shadow: rgba(122, 181, 58, 0.15);
+  --textarea-error-border: #ff5252;
+  --textarea-disabled-bg: #f5f5f5;
+  --textarea-placeholder: #9ca3af;
+}
+
+/* --- Animations ───────────────────────────────────────── */
+@keyframes dropdownFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalIn {
+  from {
+    opacity: 0;
+    transform: translateY(30px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.fade-in {
+  animation: fadeIn 0.5s ease-in;
+}
+
+/* --- Global Reset ─────────────────────────────────────── */
+body {
+  background-color: var(--primary);
+  color: var(--color-white);
+  padding: 0;
+  margin: 0;
+  overflow-x: hidden;
+  font-family: 'Cairo', sans-serif;
+}
+
+button {
+  background-color: var(--primary);
+  color: var(--surface);
+  border: none;
+  padding: 10px 20px;
+  cursor: pointer;
+}
+
+/* =======================================================
+   🧩 COMMON TABLE STYLES (قابل لإعادة الاستخدام)
+   ====================================================== */
+.table-container {
+  background: white;
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.05);
+}
+
+.table-wrap {
+  position: relative;
+  min-height: 200px;
+}
+
+.table-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px;
+  color: var(--primary);
+  gap: 15px;
+  font-size: 1.2rem;
+}
+
+.table-empty {
+  text-align: center;
+  padding: 40px;
+  color: #666;
+
+  .empty-icon {
+    font-size: 3rem;
+    margin-bottom: 15px;
+    color: #ccc;
+  }
+}
+
+.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 20px;
+
+  th {
+    text-align: center;
+    padding: 15px;
+    background: #fcfdfc;
+    color: var(--primary);
+    font-weight: 700;
+    border-bottom: 2px solid #f0f0f0;
+  }
+
+  td {
+    text-align: center;
+    padding: 15px;
+    border-bottom: 1px solid #f9f9f9;
+    color: #444;
+    vertical-align: middle;
+  }
+
+  tr:hover {
+    background-color: #f8faf7;
+  }
+}
+
+.td-index {
+  color: #aaa;
+  font-weight: bold;
+  width: 50px;
+}
+
+.td-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* =======================================================
+   🎛️ BUTTONS & ACTIONS
+   ====================================================== */
+.btn-action {
+  width: 35px;
+  height: 35px;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-edit {
+  background: rgba(122, 181, 58, 0.15);
+  color: var(--accent);
+
+  &:hover {
+    background: var(--accent);
+    color: white;
+  }
+}
+
+.btn-delete {
+  background: rgba(255, 82, 82, 0.1);
+  color: #ff5252;
+
+  &:hover {
+    background: #ff5252;
+    color: white;
+  }
+}
+
+.btn-cancel {
+  background: transparent;
+  border: 1px solid var(--border-header);
+  color: #555;
+  padding: 12px 24px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+
+  &:hover {
+    background: #f0f0f0;
+  }
+}
+
+.btn-save {
+  background: var(--primary);
+  color: white;
+  border: none;
+  padding: 12px 30px;
+  border-radius: 12px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  transition: 0.2s;
+
+  &:hover:not(:disabled) {
+    background: #154d19;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 15px rgba(0, 0, 0, 0.1);
+  }
+
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-danger-confirm {
+  background: #ff5252;
+  color: white;
+  border: none;
+  padding: 12px 25px;
+  border-radius: 12px;
+  font-weight: 600;
+  transition: 0.2s;
+
+  &:hover {
+    background: #e04848;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(255, 82, 82, 0.2);
+  }
+}
+
+/* =======================================================
+   📄 PAGINATION (مشترك)
+   ====================================================== */
+.pagination-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-mobile-link);
+}
+
+.pagination-info {
+  color: var(--primary);
+  font-size: 0.95rem;
+}
+
+.pagination-buttons {
+  display: flex;
+  gap: 8px;
+}
+
+.pagination-btn,
+.pagination-number {
+  min-width: 40px;
+  height: 40px;
+  padding: 0 8px;
+  border: 1px solid var(--border-header);
+  background: var(--color-white);
+  color: var(--primary);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 500;
+
+  &:hover:not(:disabled) {
+    background: var(--accent);
+    color: var(--color-white);
+    border-color: var(--accent);
+  }
+
+  &:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    background: var(--bg-btn);
+  }
+}
+
+.pagination-number.active {
+  background: var(--primary);
+  color: var(--color-white);
+  border-color: var(--primary);
+}
+
+/* =======================================================
+   🧩 MODAL (مشترك)
+   ====================================================== */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(13, 51, 16, 0.4);
+  backdrop-filter: blur(8px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.modal-card {
+  background: var(--color-white);
+  width: 100%;
+  max-width: 600px;
+  border-radius: 24px;
+  overflow: hidden;
+  box-shadow: 0 25px 50px var(--shadow-scrolled);
+  animation: modalIn 0.3s cubic-bezier(0.2, 0.9, 0.4, 1);
+}
+
+.modal--sm {
+  max-width: 420px;
+  text-align: center;
+  padding: 30px 25px;
+
+  h3 {
+    margin: 0 0 10px;
+    color: var(--primary);
+    font-size: 1.5rem;
+  }
+
+  p {
+    color: #666;
+    margin-bottom: 20px;
+  }
+}
+
+.modal-header {
+  padding: 20px 30px;
+  background: var(--surface);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid var(--border-header);
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  color: var(--primary);
+
+  i {
+    font-size: 1.5rem;
+    color: var(--accent);
+  }
+
+  h2 {
+    font-size: 1.4rem;
+    margin: 0;
+    font-weight: 700;
+  }
+}
+
+.modal-close {
+  background: none;
+  border: none;
+  font-size: 1.5rem;
+  color: #777;
+  cursor: pointer;
+  width: 40px;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-full);
+  transition: 0.2s;
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.05);
+    color: var(--primary);
+  }
+}
+
+.modal-footer {
+  padding: 20px 30px;
+  background: var(--surface);
+  border-top: 1px solid var(--border-header);
+  display: flex;
+  justify-content: flex-end;
+  gap: 15px;
+}
+
+.modal-footer-centered {
+  display: flex;
+  justify-content: center;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.delete-icon-wrapper {
+  font-size: 3.5rem;
+  color: #ff5252;
+  margin-bottom: 20px;
+}
+
+/* =======================================================
+   📝 FORM & GRID (مشترك)
+   ====================================================== */
+.grid-form {
+  padding: 30px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 25px;
+}
+
+.full-width {
+  grid-column: span 2;
+}
+
+.form-group {
+  label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--primary);
+  }
+
+  input,
+  select {
+    width: 100%;
+    padding: 12px 16px;
+    border: 1.5px solid #d1d5db;
+    /* لون رمادي واضح */
+    border-radius: 12px;
+    box-sizing: border-box;
+    background: var(--color-white);
+    font-family: inherit;
+    font-size: 1rem;
+    transition: border 0.2s, box-shadow 0.2s;
+
+    &:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 4px rgba(122, 181, 58, 0.15);
+    }
+  }
+
+  &.error {
+
+    input,
+    select {
+      border-color: #ff5252;
+    }
+
+    .err-msg {
+      color: #ff5252;
+      font-size: 0.8rem;
+      margin-top: 5px;
+      display: block;
+    }
+  }
+}
+
+/* =======================================================
+   🏷️ BADGE
+   ====================================================== */
+.badge {
+  padding: 5px 12px;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  background: #e8f5e9;
+  color: #2e7d32;
+  font-weight: 600;
+  display: inline-block;
+}
+
+/* =======================================================
+   📱 MOBILE RESPONSIVE STYLES
+   ====================================================== */
+@media (max-width: 768px) {
+
+  /* تقليل الهوامش والحجوم العامة */
+  body {
+    font-size: 14px;
+  }
+
+  /* تحسين الجدول للشاشات الصغيرة: تمرير أفقي */
+  .table-container {
+    padding: 12px;
+    overflow-x: auto;
+  }
+
+  .data-table {
+    font-size: 13px;
+    min-width: 600px;
+    /* يسمح بالتمرير إذا كان المحتوى عريضاً */
+
+    th,
+    td {
+      padding: 10px 8px;
+      white-space: nowrap;
+    }
+  }
+
+  /* تحويل أزرار الإجراءات إلى أيقونات أصغر */
+  .td-actions {
+    gap: 6px;
+  }
+
+  .btn-action {
+    width: 30px;
+    height: 30px;
+    font-size: 0.8rem;
+  }
+
+  /* الترقيم: تغيير اتجاهه للتكديس */
+  .pagination-wrapper {
+    flex-direction: column;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .pagination-buttons {
+    flex-wrap: wrap;
+    justify-content: center;
+    width: 100%;
+  }
+
+  .pagination-btn,
+  .pagination-number {
+    min-width: 36px;
+    height: 36px;
+    font-size: 0.85rem;
+  }
+
+  /* المودال يأخذ عرض الشاشة بالكامل تقريباً */
+  .modal-overlay {
+    padding: 10px;
+  }
+
+  .modal-card {
+    max-width: 95%;
+    border-radius: 20px;
+  }
+
+  .modal--sm {
+    max-width: 90%;
+    padding: 20px;
+  }
+
+  .modal-header {
+    padding: 15px 20px;
+  }
+
+  .modal-title h2 {
+    font-size: 1.2rem;
+  }
+
+  .modal-title i {
+    font-size: 1.2rem;
+  }
+
+  .grid-form {
+    padding: 20px;
+    grid-template-columns: 1fr;
+    /* عمود واحد بدلاً من عمودين */
+    gap: 15px;
+  }
+
+  .full-width {
+    grid-column: span 1;
+  }
+
+  .form-group label {
+    font-size: 0.85rem;
+  }
+
+  .form-group input,
+  .form-group select {
+    padding: 10px 12px;
+    font-size: 0.9rem;
+  }
+
+  .modal-footer {
+    padding: 15px 20px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .btn-cancel,
+  .btn-save,
+  .btn-danger-confirm {
+    padding: 10px 20px;
+    font-size: 0.9rem;
+  }
+
+  /* تحسين البادج */
+  .badge {
+    font-size: 0.7rem;
+    padding: 3px 8px;
+  }
+}
+
+/* للشاشات الصغيرة جداً (أقل من 480px) */
+@media (max-width: 480px) {
+  .pagination-info {
+    font-size: 0.8rem;
+  }
+
+  .pagination-btn,
+  .pagination-number {
+    min-width: 32px;
+    height: 32px;
+    font-size: 0.75rem;
+  }
+
+  .modal-title h2 {
+    font-size: 1rem;
+  }
+
+  .modal-header {
+    padding: 12px 16px;
+  }
+
+  .grid-form {
+    padding: 16px;
+  }
+
+  .btn-cancel,
+  .btn-save,
+  .btn-danger-confirm {
+    padding: 8px 16px;
+    font-size: 0.85rem;
+  }
+}
+
+/* الـ textarea الأساسي */
+textarea {
+  width: 100%;
+  padding: 12px 16px;
+  border: 1.5px solid var(--textarea-border);
+  border-radius: 12px;
+  background: var(--textarea-bg);
+  font-family: 'Cairo', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #1f2937;
+  resize: vertical;
+  min-height: 80px;
+  transition: all 0.2s ease-in-out;
+  box-sizing: border-box;
+
+  &:focus {
+    outline: none;
+    border-color: var(--textarea-focus-border);
+    box-shadow: 0 0 0 4px var(--textarea-focus-shadow);
+  }
+
+  &:hover:not(:disabled):not(:read-only) {
+    border-color: var(--accent);
+  }
+
+  &:disabled {
+    background-color: var(--textarea-disabled-bg);
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+
+  &:read-only {
+    background-color: #f9fafb;
+    cursor: default;
+  }
+
+  &::placeholder {
+    color: var(--textarea-placeholder);
+    font-size: 0.9rem;
+    font-weight: 400;
+  }
+}
+
+/* textarea داخل form-group مع حالة error */
+.form-group.error textarea {
+  border-color: var(--textarea-error-border);
+  background-color: rgba(255, 82, 82, 0.02);
+
+  &:focus {
+    box-shadow: 0 0 0 4px rgba(255, 82, 82, 0.1);
+  }
+}
+
+/* textarea صغير (للمساحات الضيقة) */
+textarea.textarea-sm {
+  padding: 8px 12px;
+  font-size: 0.85rem;
+  min-height: 60px;
+  border-radius: 10px;
+}
+
+/* textarea كبير (للوصف الطويل) */
+textarea.textarea-lg {
+  padding: 16px 20px;
+  font-size: 1rem;
+  min-height: 120px;
+  border-radius: 16px;
+}
+
+/* textarea بدون resize (للتصميمات الثابتة) */
+textarea.textarea-no-resize {
+  resize: none;
+}
+
+/* textarea مع حدود مميزة (للمودالات) */
+.modal-card textarea {
+  background: #fefef7;
+  border-width: 1.8px;
+}
+
+/* textarea داخل الـ grid-form */
+.grid-form textarea {
+  margin-top: 4px;
+}
+
+/* =======================================================
+   🎨 TEXTAREA SPECIAL STATES (حالات خاصة)
+   ====================================================== */
+
+/* textarea ناجح */
+textarea.textarea-success {
+  border-color: #10b981;
+  
+  &:focus {
+    box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.15);
+  }
+}
+
+/* textarea مع أيقونة داخلية */
+.textarea-wrapper {
+  position: relative;
+  
+  textarea {
+    padding-left: 40px;
+  }
+  
+  i {
+    position: absolute;
+    left: 14px;
+    top: 14px;
+    color: var(--accent);
+    font-size: 1rem;
+    pointer-events: none;
+  }
+}
+
+/* عداد الحروف لـ textarea */
+.textarea-counter {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 5px;
+  font-size: 0.75rem;
+  color: #6b7280;
+  
+  .char-count {
+    font-weight: 600;
+    color: var(--primary);
+  }
+  
+  .char-limit {
+    margin-left: 4px;
+  }
+  
+  &.warning .char-count {
+    color: #f59e0b;
+  }
+  
+  &.danger .char-count {
+    color: #ef4444;
+  }
+}
+
+/* textarea ممتلئ بالكامل */
+textarea.textarea-full {
+  width: 100%;
+  display: block;
+}
+
+/* =======================================================
+   📱 TEXTAREA RESPONSIVE STYLES (استجابة للشاشات)
+   ====================================================== */
+
+@media (max-width: 768px) {
+  textarea {
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    min-height: 70px;
+    border-radius: 10px;
+  }
+  
+  textarea.textarea-lg {
+    padding: 12px 16px;
+    font-size: 0.9rem;
+    min-height: 100px;
+  }
+  
+  .textarea-wrapper i {
+    top: 12px;
+    left: 12px;
+    font-size: 0.9rem;
+  }
+}
+
+@media (max-width: 480px) {
+  textarea {
+    padding: 8px 12px;
+    font-size: 0.85rem;
+    min-height: 60px;
+    border-radius: 8px;
+  }
+  
+  .textarea-counter {
+    font-size: 0.7rem;
+  }
+}

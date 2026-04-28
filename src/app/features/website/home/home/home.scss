@@ -1,0 +1,170 @@
+.split-view-container {
+  min-height: 100vh;
+  font-family: 'Cairo', sans-serif;
+  padding: 100px 5% 40px;
+  min-height: 100vh;
+  background-color: #f4f7f2;
+  direction: rtl;
+  font-family: 'Cairo', sans-serif;
+}
+
+.page-header {
+  text-align: center;
+  margin-bottom: 30px;
+  color: white;
+  h2 i {
+    margin-left: 10px;
+    color: var(--accent);
+  }
+}
+
+.two-columns {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  .column {
+    flex: 1;
+    min-width: 400px;
+    background: #f8faf8;
+    border-radius: 24px;
+    padding: 20px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+  }
+}
+
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+  h3 {
+    color: var(--primary);
+    margin: 0;
+    i {
+      margin-left: 8px;
+      color: var(--accent);
+    }
+  }
+  .search-box {
+    position: relative;
+    input {
+      padding: 8px 12px 8px 32px;
+      border-radius: 40px;
+      border: 1px solid #ccc;
+      font-family: inherit;
+      width: 200px;
+    }
+    i {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #888;
+    }
+  }
+}
+
+
+
+
+.loading-state, .empty-state {
+  text-align: center;
+  padding: 40px;
+  color: #777;
+}
+
+@media (max-width: 900px) {
+  .two-columns {
+    flex-direction: column;
+    .column {
+      min-width: auto;
+    }
+  }
+}
+
+// ... الأنماط الموجودة ...
+/* تنسيق الصف الفاشل */
+.failed-attempt {
+    background-color: #ffebee !important; /* أحمر فاتح جداً مريح للعين */
+    transition: background-color 0.3s ease;
+}
+
+.failed-attempt:hover {
+    background-color: #ffcdd2 !important; /* أغمق قليلاً عند تمرير الماوس */
+}
+
+/* اختياري: تغيير لون النص في الصف الفاشل ليكون أحمر داكن */
+.failed-attempt td {
+    color: #c62828;
+    border-bottom: 1px solid #ffcdd2;
+}
+
+/* أيقونة الخطأ إذا أردت تمييزها */
+.failed-attempt td:nth-child(5) {
+    font-weight: bold;
+}
+
+// أضف هذه الأنماط في home.scss
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.btn-export-mini {
+  background: #217346;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  transition: all 0.3s;
+  white-space: nowrap;
+
+  &:hover:not(:disabled) {
+    background: #185a33;
+    transform: translateY(-1px);
+    box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  i {
+    font-size: 0.9rem;
+  }
+
+  span {
+    @media (max-width: 768px) {
+      display: none; // إخفاء النص في الشاشات الصغيرة، إظهار الأيقونة فقط
+    }
+  }
+}
+
+// تحسين مظهر header الجدول
+.table-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 15px;
+
+  h3 {
+    margin: 0;
+    font-size: 1.2rem;
+    color: var(--primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}

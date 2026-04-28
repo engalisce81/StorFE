@@ -1,0 +1,35 @@
+.main-layout {
+  display: flex;
+  min-height: 100vh;
+  direction: rtl; // تأكد من الاتجاه
+  background-color: #f8f9fa; // لون خلفية مريح للعين
+}
+
+.content {
+  flex-grow: 1;
+  padding: 2rem;
+  
+  // هذا هو الهامش الذي يمنع المحتوى من الاختفاء خلف السايدبار المفتوحة
+  margin-right: 270px; 
+  
+  // أنيميشن ناعم يتوافق مع حركة السايدبار
+  transition: margin-right 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  
+  // لضمان عدم حدوث مشاكل في العرض على الشاشات الصغيرة
+  width: calc(100% - 270px);
+
+  &.content--collapsed {
+    // عندما تنكمش السايدبار، نُقلل الهامش
+    margin-right: 72px;
+    width: calc(100% - 72px);
+  }
+}
+
+// استجابة للشاشات الصغيرة (Mobile)
+@media (max-width: 768px) {
+  .content {
+    margin-right: 0 !important;
+    width: 100% !important;
+    padding: 1rem;
+  }
+}

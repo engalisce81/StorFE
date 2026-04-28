@@ -1,0 +1,59 @@
+<header class="main-header">
+  <div class="nav-wrapper">
+
+      <div class="logo">
+        <p> السعوديه</p>
+    </div>
+   
+
+    <!-- Nav Links -->
+    <nav class="nav-links" [class.active]="isMenuOpen">
+      <a routerLink="/"        routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}" (click)="closeMenu()">الرئيسية</a>
+      <a routerLink="/stores" routerLinkActive="active" (click)="closeMenu()"> المتاجر  </a>
+      <a routerLink="/price-types"   routerLinkActive="active" (click)="closeMenu()">انواع الاسعار</a>
+      <a routerLink="/products"   routerLinkActive="active" (click)="closeMenu()">المنتجات</a>
+
+
+
+      <!-- Mobile actions (shown only when menu is open) -->
+      @if (isMenuOpen) {
+        <div class="nav-actions mobile-only">          
+            <!-- Guest — mobile -->
+            @if(!isLogin){
+            <button class="btn-outline-sm" routerLink="/account/login" (click)="closeMenu()">
+              تسجيل الدخول
+            </button>
+            } @else {
+            <button class="btn-outline-sm" (click)="logout()">
+              تسجيل الخروج
+            </button>
+            }
+        </div>
+      }
+    </nav>
+
+    <!-- Desktop actions -->
+    <div class="nav-actions desktop-only">
+
+       
+      @if (isLogin) {
+        <button class="btn-outline-sm" (click)="logout()">
+          تسجيل الخروج
+        </button>
+      } @else {     
+      <!-- Guest — desktop -->
+        <button class="btn-outline-sm" routerLink="/account/login">
+          تسجيل الدخول
+        </button>
+      }
+    </div>
+
+    <!-- Hamburger -->
+    <button class="mobile-menu-toggle" [class.active]="isMenuOpen" (click)="toggleMenu()">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+  </div>
+</header>

@@ -1,0 +1,225 @@
+/* =======================================================
+   LOGIN PAGE STYLING - SAUDIA HOSTESS MGMT
+======================================================== */
+
+.login-page {
+  min-height: 100vh;
+  padding-top:100px ;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  background: radial-gradient(circle at top right, var(--bg-mobile-menu), var(--primary));
+  overflow: hidden;
+  font-family: 'Cairo', sans-serif;
+  direction: rtl;
+}
+
+/* --- خلفية الأشكال الهندسية --- */
+.bg-shape {
+  position: absolute;
+  filter: blur(80px);
+  z-index: 1;
+  opacity: 0.4;
+}
+.bg-shape--1 { width: 400px; height: 400px; background: var(--accent); top: -100px; right: -100px; border-radius: 50%; }
+.bg-shape--2 { width: 300px; height: 300px; background: var(--bg-header); bottom: -50px; left: -50px; border-radius: 50%; }
+.bg-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--border-header) 1px, transparent 1px);
+  background-size: 30px 30px;
+  opacity: 0.2;
+  z-index: 0;
+}
+
+/* --- الكاريد الأساسي --- */
+.login-card {
+  position: relative;
+  z-index: 10;
+  width: 100%;
+  max-width: 450px;
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(15px);
+  border: 1px solid var(--border-header);
+  border-radius: var(--radius-header);
+  padding: 2.5rem;
+  box-shadow: 0 25px 50px -12px var(--shadow-header);
+  animation: dropdownFadeIn 0.8s ease-out;
+}
+
+/* --- البراند والشعار --- */
+.login-brand {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+.brand-icon {
+  width: 70px;
+  height: 70px;
+  background: var(--accent);
+  color: var(--primary);
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2rem;
+  margin: 0 auto 1rem;
+  box-shadow: 0 10px 20px var(--shadow-btn-hover);
+  transform: rotate(-10deg);
+}
+.brand-title {
+  color: var(--color-white);
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0;
+}
+.brand-sub {
+  color: var(--color-text-muted);
+  font-size: 0.95rem;
+  margin-top: 5px;
+}
+
+/* --- الفواصل --- */
+.login-divider {
+  display: flex;
+  align-items: center;
+  margin: 1.5rem 0;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
+}
+.login-divider::before, .login-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border-header);
+}
+.login-divider span { padding: 0 15px; }
+
+/* --- الحقول والإدخال --- */
+.form-group {
+  margin-bottom: 1.5rem;
+}
+.form-group label {
+  display: block;
+  color: var(--color-white);
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+  font-size: 0.9rem;
+}
+.form-group label i { margin-left: 8px; color: var(--accent); }
+
+.input-wrap {
+  position: relative;
+}
+.input-icon {
+  position: absolute;
+  right: 15px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-text-muted);
+}
+.input-wrap input {
+  width: 100%;
+  padding: 12px 45px 12px 15px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--border-dropdown);
+  border-radius: 12px;
+  color: white;
+  transition: all 0.3s ease;
+  box-sizing: border-box;
+}
+.input-wrap input:focus {
+  outline: none;
+  border-color: var(--accent);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 4px rgba(122, 181, 58, 0.15);
+}
+
+/* --- إظهار كلمة المرور --- */
+.toggle-password {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  padding: 5px;
+}
+
+/* --- التذكر والخطأ --- */
+.form-remember {
+  margin-bottom: 1.5rem;
+}
+.checkbox-label {
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  color: var(--color-text-muted);
+  font-size: 0.9rem;
+}
+.checkbox-label input { display: none; }
+.checkbox-custom {
+  width: 20px;
+  height: 20px;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  margin-left: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: 0.3s;
+}
+.checkbox-label input:checked + .checkbox-custom {
+  background: var(--accent);
+}
+.check-icon { font-size: 10px; color: var(--primary); display: none; }
+.checkbox-label input:checked + .checkbox-custom .check-icon { display: block; }
+
+/* --- الأخطاء --- */
+.login-error {
+  background: rgba(255, 82, 82, 0.15);
+  border-right: 4px solid #ff5252;
+  color: #ff8a8a;
+  padding: 12px;
+  border-radius: 8px;
+  margin-bottom: 1.5rem;
+  font-size: 0.85rem;
+}
+.form-error {
+  color: #ff8a8a;
+  font-size: 0.75rem;
+  margin-top: 5px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* --- زر الدخول --- */
+.btn-login {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, var(--accent), #5a8d25);
+  color: var(--primary);
+  border: none;
+  border-radius: 12px;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: all 0.3s ease;
+}
+.btn-login:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 20px var(--shadow-btn-hover);
+}
+.btn-login:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.btn-arrow { transition: transform 0.3s; }
+.btn-login:hover .btn-arrow { transform: translateX(-5px); }

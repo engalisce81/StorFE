@@ -1,0 +1,749 @@
+<!-- product.html -->
+<app-header />
+<div class="product-page">
+  <app-page-header
+    title="إدارة المنتجات"
+    description="إدارة المنتجات والأسعار والمخزون والصور"
+    iconClass="fa-solid fa-box"
+    [showAddButton]="true"
+    addButtonText="إضافة منتج"
+    [showDateRangeFilter]="false"
+    [showExportButton]="true"
+    exportButtonText="تصدير"
+    searchPlaceholder="ابحث عن منتج..."
+    (searchChange)="onSearch($event)"
+    (addClick)="openAdd()"
+  ></app-page-header>
+
+  <div class="table-container">
+    <div class="table-wrap">
+
+      @if (loading) {
+        <div class="table-loading">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          <span>جاري جلب البيانات...</span>
+        </div>
+      }
+
+      @if (!loading && products.length === 0) {
+        <div class="table-empty">
+          <div class="empty-icon"><i class="fa-solid fa-box"></i></div>
+          <p>لا توجد منتجات متاحة</p>
+        </div>
+      }
+
+      @if (!loading && products.length > 0) {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th class="th-toggle"></th>
+              <th>#</th>
+              <th>الصورة</th>
+              <th (click)="onSort('name')" class="sortable">
+                <i class="fa-solid fa-box"></i> اسم المنتج
+                @if (sortBy === 'name') {
+                  <i class="fa-solid sort-icon"
+                    [class.fa-arrow-up]="sortDirection === 'asc'"
+                    [class.fa-arrow-down]="sortDirection === 'desc'"></i>
+                }
+              </th>
+              <th>الوصف</th>
+              <th (click)="onSort('totalStock')" class="sortable">
+                <i class="fa-solid fa-warehouse"></i> إجمالي المخزون
+                @if (sortBy === 'totalStock') {
+                  <i class="fa-solid sort-icon"
+                    [class.fa-arrow-up]="sortDirection === 'asc'"
+                    [class.fa-arrow-down]="sortDirection === 'desc'"></i>
+                }
+              </th>
+             
+              <th class="text-center">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (product of products; track product.id; let i = $index) {
+
+              <!-- ===== صف المنتج الرئيسي ===== -->
+              <tr class="product-row" [class.row-expanded]="isExpanded(product.id!)">
+                <!-- زر التوسيع -->
+                <td class="td-toggle">
+                  <button
+                    class="btn-toggle"
+                    [class.open]="isExpanded(product.id!)"
+                    (click)="toggleProductDetails(product.id!)"
+                    [title]="isExpanded(product.id!) ? 'إخفاء التفاصيل' : 'عرض التفاصيل'"
+                  >
+                    @if (isDetailLoading(product.id!)) {
+                      <i class="fa-solid fa-circle-notch fa-spin"></i>
+                    } @else {
+                      <i class="fa-solid fa-chevron-left"></i>
+                    }
+                  </button>
+                </td>
+
+                <td class="td-index">{{ pageIndex * pageSize + i + 1 }}</td>
+
+                <!-- صورة المنتج -->
+                <td>
+                  <img
+                    [src]="getMainImageUrl(product.mainImage)"
+                    class="product-thumbnail"
+                    [alt]="product.name"
+                  />
+                </td>
+
+                <td class="fw-bold">{{ product.name }}</td>
+                <td class="description-cell">{{ product.description || '-' }}</td>
+
+                <td>
+                  <span class="badge" [class.low-stock]="(product.totalStock || 0) < 10">
+                    <i class="fa-solid fa-cubes-stacked"></i>
+                    {{ product.totalStock || 0 }} وحدة
+                  </span>
+                </td>
+
+                
+
+                <!-- الإجراءات -->
+                <td class="td-actions">
+                  <div class="action-group">
+                    <button class="btn-action btn-edit"
+                      (click)="openEdit(product)"
+                      title="تعديل">
+                      <i class="fa-solid fa-pen-to-square"></i>
+                    </button>
+                    <button class="btn-action btn-delete"
+                      (click)="confirmDelete(product.id!)"
+                      title="حذف">
+                      <i class="fa-solid fa-trash-can"></i>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+
+              <!-- ===== صف التفاصيل (Expandable) ===== -->
+              @if (isExpanded(product.id!)) {
+                <tr class="detail-row">
+                  <td colspan="8" class="detail-cell">
+
+                    <!-- حالة التحميل -->
+                    @if (isDetailLoading(product.id!)) {
+                      <div class="detail-loading">
+                        <i class="fa-solid fa-circle-notch fa-spin"></i>
+                        <span>جاري تحميل تفاصيل المنتج...</span>
+                      </div>
+                    }
+
+                    <!-- خطأ في التحميل -->
+                    @if (!isDetailLoading(product.id!) && !getDetail(product.id!)) {
+                      <div class="detail-error">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>تعذّر تحميل التفاصيل</span>
+                        <button class="btn-retry" (click)="refreshDetail(product.id!)">
+                          <i class="fa-solid fa-rotate-right"></i> إعادة المحاولة
+                        </button>
+                      </div>
+                    }
+
+                    <!-- التفاصيل الكاملة -->
+                    @if (!isDetailLoading(product.id!) && getDetail(product.id!)) {
+                      @let detail = getDetail(product.id!)!;
+                      <div class="product-detail-panel">
+
+                        <!-- ===== القسم العلوي: صور + معلومات أساسية ===== -->
+                        <div class="detail-top">
+
+                          <!-- معرض الصور -->
+                          <div class="detail-images">
+                            @if ((detail.images?.length ?? 0) > 0) {
+                              <div class="images-gallery">
+                                @for (img of detail.images; track img.id) {
+                                  <div class="gallery-item" [class.gallery-main]="img.isMain">
+                                    <img
+                                      [src]='getMainImageUrl(img.fileName)'
+                                      [alt]="img.fileName"
+                                    />
+                                    @if (img.isMain) {
+                                      <span class="gallery-main-badge">
+                                        <i class="fa-solid fa-crown"></i> رئيسية
+                                      </span>
+                                    }
+                                  </div>
+                                }
+                              </div>
+                            } @else {
+                              <div class="no-images">
+                                <i class="fa-solid fa-images"></i>
+                                <p>لا توجد صور</p>
+                              </div>
+                            }
+                          </div>
+
+                          <!-- المعلومات الأساسية -->
+                          <div class="detail-info">
+                            <div class="detail-info-header">
+                              <h3>{{ detail.name }}</h3>
+                              <div class="detail-meta">
+                                <span class="meta-item">
+                                  <i class="fa-regular fa-calendar-plus"></i>
+                                  أُنشئ: {{ formatDate($any(detail).creationTime) }}
+                                </span>
+                                @if ($any(detail).lastModificationTime) {
+                                  <span class="meta-item">
+                                    <i class="fa-regular fa-calendar-check"></i>
+                                    آخر تعديل: {{ formatDate($any(detail).lastModificationTime) }}
+                                  </span>
+                                }
+                              </div>
+                            </div>
+
+                            @if (detail.description) {
+                              <div class="detail-description">
+                                <label><i class="fa-solid fa-align-left"></i> الوصف</label>
+                                <p>{{ detail.description }}</p>
+                              </div>
+                            } @else {
+                              <div class="detail-description muted">
+                                <i class="fa-solid fa-minus"></i> لا يوجد وصف
+                              </div>
+                            }
+                          </div>
+                        </div>
+
+                        <!-- ===== القسم السفلي: أسعار + مخزون ===== -->
+                        <div class="detail-bottom">
+
+                          <!-- الأسعار -->
+                          <div class="detail-section">
+                            <div class="section-head">
+                              <span class="section-icon price-icon">
+                                <i class="fa-solid fa-tag"></i>
+                              </span>
+                              <h4>الأسعار</h4>
+                              <span class="section-count">{{ detail.prices?.length ?? 0 }}</span>
+                            </div>
+
+                            @if ((detail.prices?.length ?? 0) > 0) {
+                              <div class="detail-cards">
+                                @for (price of detail.prices; track price.priceTypeId) {
+                                  <div class="detail-card price-card">
+                                    <div class="dc-icon">
+                                      <i class="fa-solid fa-coins"></i>
+                                    </div>
+                                    <div class="dc-content">
+                                      <span class="dc-label">{{ price.priceTypeName }}</span>
+                                      <span class="dc-value price-value">
+                                        {{ price.amount | number:'1.2-2' }}
+                                        <small>ج.م</small>
+                                      </span>
+                                    </div>
+                                  </div>
+                                }
+                              </div>
+                            } @else {
+                              <div class="section-empty">
+                                <i class="fa-solid fa-tag"></i>
+                                <span>لا توجد أسعار مضافة</span>
+                              </div>
+                            }
+                          </div>
+
+                          <!-- المخزون -->
+                          <div class="detail-section">
+                            <div class="section-head">
+                              <span class="section-icon stock-icon">
+                                <i class="fa-solid fa-warehouse"></i>
+                              </span>
+                              <h4>المخزون</h4>
+                              <span class="section-count">{{ detail.stocks?.length ?? 0 }}</span>
+                            </div>
+
+                            @if ((detail.stocks?.length ?? 0) > 0) {
+                              <div class="detail-cards">
+                                @for (stock of detail.stocks; track stock.storeId) {
+                                  <div class="detail-card stock-card"
+                                    [class.low-stock-card]="(stock.quantity ?? 0) < 10">
+                                    <div class="dc-icon">
+                                      <i class="fa-solid fa-boxes-stacked"></i>
+                                    </div>
+                                    <div class="dc-content">
+                                      <span class="dc-label">{{ stock.storeName }}</span>
+                                      <span class="dc-value stock-value">
+                                        {{ stock.quantity | number }}
+                                        <small>وحدة</small>
+                                      </span>
+                                    </div>
+                                    @if ((stock.quantity ?? 0) < 10) {
+                                      <span class="low-badge">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> منخفض
+                                      </span>
+                                    }
+                                  </div>
+                                }
+                              </div>
+                            } @else {
+                              <div class="section-empty">
+                                <i class="fa-solid fa-warehouse"></i>
+                                <span>لا يوجد مخزون مضاف</span>
+                              </div>
+                            }
+                          </div>
+
+                        </div>
+
+                        <!-- ===== Footer الـ panel: أزرار تحرير سريعة ===== -->
+                        <div class="detail-footer">
+                          <button class="df-btn df-btn-edit"
+                            (click)="openEdit(product)">
+                            <i class="fa-solid fa-pen-to-square"></i> تعديل المنتج
+                          </button>
+                          <button class="df-btn df-btn-refresh"
+                            (click)="refreshDetail(product.id!)">
+                            <i class="fa-solid fa-rotate-right"></i> تحديث
+                          </button>
+                        </div>
+
+                      </div>
+                    }
+                  </td>
+                </tr>
+              }
+
+            }
+          </tbody>
+        </table>
+
+        <!-- Pagination -->
+        <div class="pagination-wrapper">
+          <div class="pagination-info">
+            إجمالي المنتجات: <strong>{{ totalCount }}</strong> — صفحة {{ pageIndex + 1 }} من {{ totalPages }}
+          </div>
+          <div class="pagination-buttons">
+            <button class="pagination-btn" (click)="changePage(0)" [disabled]="pageIndex === 0" title="الصفحة الأولى">
+              <i class="fa-solid fa-angles-right"></i>
+            </button>
+            <button class="pagination-btn" (click)="changePage(pageIndex - 1)" [disabled]="pageIndex === 0" title="السابق">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            @for (p of visiblePages; track p) {
+              <button class="pagination-number" [class.active]="p === pageIndex" (click)="changePage(p)">
+                {{ p + 1 }}
+              </button>
+            }
+            <button class="pagination-btn" (click)="changePage(pageIndex + 1)" [disabled]="pageIndex >= totalPages - 1" title="التالي">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="pagination-btn" (click)="changePage(totalPages - 1)" [disabled]="pageIndex >= totalPages - 1" title="الصفحة الأخيرة">
+              <i class="fa-solid fa-angles-left"></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- ==================== Modal: Add / Edit Product ==================== -->
+  <!-- ==================== Modal: Add / Edit Product (الجزء المعدل) ==================== -->
+@if (showModal) {
+  <div class="modal-overlay" (click)="closeModal()">
+    <div class="modal-card modal-card-large" (click)="$event.stopPropagation()" [formGroup]="form">
+      <div class="modal-header">
+        <div class="modal-title">
+          <i class="fa-solid" [class.fa-plus-circle]="isAddMode" [class.fa-pen-to-square]="!isAddMode"></i>
+          <h2>{{ isAddMode ? 'إضافة منتج جديد' : 'تعديل بيانات المنتج' }}</h2>
+        </div>
+        <button class="modal-close" (click)="closeModal()">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <!-- الحقول الأساسية -->
+        <div class="grid-form">
+          <div class="form-group full-width" [class.error]="isInvalid('name')">
+            <label><i class="fa-solid fa-box"></i> اسم المنتج <span class="required">*</span></label>
+            <input type="text" formControlName="name" placeholder="أدخل اسم المنتج..." autocomplete="off" />
+            @if (isInvalid('name')) {
+              @if (form.get('name')?.errors?.['required']) {
+                <span class="err-msg">اسم المنتج مطلوب</span>
+              }
+              @if (form.get('name')?.errors?.['minlength']) {
+                <span class="err-msg">يجب أن يكون الاسم حرفين على الأقل</span>
+              }
+            }
+          </div>
+
+          <div class="form-group full-width">
+            <label><i class="fa-solid fa-align-left"></i> الوصف (اختياري)</label>
+            <textarea formControlName="description" placeholder="وصف المنتج..." rows="4" autocomplete="off"></textarea>
+          </div>
+        </div>
+
+        <!-- Prices Section -->
+        <div class="section-divider">
+          <h4><i class="fa-solid fa-tag"></i> الأسعار</h4>
+          <button type="button" class="btn-add-mini"
+            (click)="openPriceModal(editingId || 'new', form.get('name')?.value || 'المنتج')">
+            <i class="fa-solid fa-plus"></i> إضافة سعر
+          </button>
+        </div>
+
+        @if (currentPrices.length > 0) {
+          <div class="items-list">
+            @for (price of currentPrices; track price.priceTypeId) {
+              <div class="item-card">
+                <span class="item-name">{{ price.priceTypeName }}</span>
+                <span class="item-value">{{ price.amount | number:'1.2-2' }} ج.م</span>
+                <button type="button" class="remove-item" (click)="removePrice(price.priceTypeId!)">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-mini">لا توجد أسعار مضافة</div>
+        }
+
+        <!-- Stocks Section -->
+        <div class="section-divider">
+          <h4><i class="fa-solid fa-warehouse"></i> المخزون</h4>
+          <button type="button" class="btn-add-mini"
+            (click)="openStockModal(editingId || 'new', form.get('name')?.value || 'المنتج')">
+            <i class="fa-solid fa-plus"></i> إضافة مخزون
+          </button>
+        </div>
+
+        @if (currentStocks.length > 0) {
+          <div class="items-list">
+            @for (stock of currentStocks; track stock.storeId) {
+              <div class="item-card">
+                <span class="item-name">{{ stock.storeName }}</span>
+                <span class="item-value">{{ stock.quantity }} وحدة</span>
+                <button type="button" class="remove-item" (click)="removeStock(stock.storeId!)">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </div>
+            }
+          </div>
+        } @else {
+          <div class="empty-mini">لا يوجد مخزون مضاف</div>
+        }
+
+        <!-- ========== Images Section (للإضافة والتعديل) ========== -->
+        <div class="section-divider">
+          <h4><i class="fa-solid fa-image"></i> صور المنتج</h4>
+          @if (!isAddMode) {
+            <button type="button" class="btn-add-mini" (click)="openImageModal(editingId!, form.get('name')?.value || 'المنتج')">
+              <i class="fa-solid fa-external-link-alt"></i> إدارة الصور
+            </button>
+          }
+        </div>
+
+        <!-- عرض الصور الموجودة (في حالة التعديل) -->
+        @if (!isAddMode && currentImages.length > 0) {
+          <div class="edit-images-grid">
+            @for (image of currentImages; track image.fileName) {
+              <div class="edit-image-card" [class.main-image]="image.isMain">
+                <img
+                  [src]="getImageUrl(image.fileName)"
+                  [alt]="image.fileName"
+                  (error)="$event.target.src='/assets/images/no-image.png'"
+                />
+                <div class="edit-image-overlay">
+                  @if (!image.isMain) {
+                    <button class="edit-btn-set-main" (click)="setMainImageInline(image.fileName!)" title="تعيين كصورة رئيسية">
+                      <i class="fa-solid fa-star"></i>
+                    </button>
+                  }
+                  <button class="edit-btn-delete" (click)="removeImageInline(image.fileName!)" title="حذف الصورة">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+                @if (image.isMain) {
+                  <div class="edit-main-badge">
+                    <i class="fa-solid fa-crown"></i>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        }
+
+        <!-- إضافة صور جديدة (للإضافة والتعديل) -->
+        <div class="upload-section">
+          <h4><i class="fa-solid fa-cloud-upload-alt"></i> {{ isAddMode ? 'رفع صور جديدة' : 'إضافة صور جديدة' }}</h4>
+          <div class="file-upload-area" (click)="modalFileInput.click()">
+            <input type="file" #modalFileInput multiple accept="image/*"
+              (change)="onModalFileSelected($event)" style="display: none" />
+            <i class="fa-solid fa-cloud-upload-alt"></i>
+            <p>انقر هنا لاختيار الصور</p>
+            <small>يدعم JPG, PNG, GIF — {{ isAddMode ? 'أول صورة ستكون الرئيسية' : 'سيتم رفع الصور بعد حفظ المنتج' }}</small>
+          </div>
+
+          @if (modalSelectedFiles.length > 0) {
+            <div class="selected-files">
+              <h5>الصور المحددة ({{ modalSelectedFiles.length }})</h5>
+              <div class="selected-files-list">
+                @for (item of modalSelectedFiles; track item.file.name; let idx = $index) {
+                  <div class="selected-file">
+                    <img [src]="item.preview" class="selected-file-preview" alt="preview" />
+                    <span>{{ item.file.name }}</span>
+                    <button type="button" (click)="removeModalSelectedFile(idx)">
+                      <i class="fa-solid fa-times"></i>
+                    </button>
+                  </div>
+                }
+              </div>
+              @if (!isAddMode) {
+                <div class="info-note">
+                  <i class="fa-solid fa-info-circle"></i>
+                  <span>سيتم رفع {{ modalSelectedFiles.length }} صورة(صور) بعد حفظ التعديلات</span>
+                </div>
+              }
+            </div>
+          }
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
+        <button class="btn-save" (click)="submit()" [disabled]="submitting">
+          @if (submitting) {
+            <i class="fa-solid fa-spinner fa-spin"></i>
+          } @else {
+            <i class="fa-solid fa-check"></i>
+          }
+          {{ isAddMode ? 'إضافة المنتج' : 'حفظ التعديلات' }}
+        </button>
+      </div>
+    </div>
+  </div>
+}
+
+  <!-- ==================== Modal: Price Management ==================== -->
+  @if (showPriceModal) {
+    <div class="modal-overlay" (click)="closePriceModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fa-solid fa-tag"></i>
+            <h2>إدارة الأسعار — {{ selectedProductName }}</h2>
+          </div>
+          <button class="modal-close" (click)="closePriceModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          @if (currentPrices.length > 0) {
+            <div class="items-list prices-list">
+              @for (price of currentPrices; track price.priceTypeId) {
+                <div class="item-card">
+                  <div class="item-info">
+                    <span class="item-name">{{ price.priceTypeName }}</span>
+                    <span class="item-price">{{ price.amount | number:'1.2-2' }} ج.م</span>
+                  </div>
+                  <button class="btn-icon-danger" (click)="removePrice(price.priceTypeId!)">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-list">
+              <i class="fa-solid fa-tag"></i>
+              <p>لا توجد أسعار مضافة بعد</p>
+            </div>
+          }
+
+          <div class="add-form" [formGroup]="priceForm">
+            <h4><i class="fa-solid fa-plus-circle"></i> إضافة سعر جديد</h4>
+            <div class="form-row">
+              <div class="form-group" [class.error]="isPriceInvalid('priceTypeId')">
+                <label>نوع السعر</label>
+                <select formControlName="priceTypeId">
+                  <option value="">اختر نوع السعر</option>
+                  @for (type of priceTypes; track type.id) {
+                    <option [value]="type.id">{{ type.name }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-group" [class.error]="isPriceInvalid('amount')">
+                <label>السعر (ج.م)</label>
+                <input type="number" formControlName="amount" placeholder="0.00" step="0.01" />
+              </div>
+              <div class="form-group action-group">
+                <button type="button" class="btn-add" (click)="addPrice()" [disabled]="priceForm.invalid">
+                  <i class="fa-solid fa-plus"></i> إضافة
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closePriceModal()">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== Modal: Stock Management ==================== -->
+  @if (showStockModal) {
+    <div class="modal-overlay" (click)="closeStockModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fa-solid fa-warehouse"></i>
+            <h2>إدارة المخزون — {{ selectedProductName }}</h2>
+          </div>
+          <button class="modal-close" (click)="closeStockModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          @if (currentStocks.length > 0) {
+            <div class="items-list stocks-list">
+              @for (stock of currentStocks; track stock.storeId) {
+                <div class="item-card">
+                  <div class="item-info">
+                    <span class="item-name">{{ stock.storeName }}</span>
+                    <span class="item-quantity">{{ stock.quantity }} وحدة</span>
+                  </div>
+                  <button class="btn-icon-danger" (click)="removeStock(stock.storeId!)">
+                    <i class="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-list">
+              <i class="fa-solid fa-boxes"></i>
+              <p>لا توجد مخازن مضافة بعد</p>
+            </div>
+          }
+
+          <div class="add-form" [formGroup]="stockForm">
+            <h4><i class="fa-solid fa-plus-circle"></i> إضافة مخزون جديد</h4>
+            <div class="form-row">
+              <div class="form-group" [class.error]="isStockInvalid('storeId')">
+                <label>المخزن</label>
+                <select formControlName="storeId">
+                  <option value="">اختر المخزن</option>
+                  @for (store of stores; track store.id) {
+                    <option [value]="store.id">{{ store.name }}</option>
+                  }
+                </select>
+              </div>
+              <div class="form-group" [class.error]="isStockInvalid('quantity')">
+                <label>الكمية</label>
+                <input type="number" formControlName="quantity" placeholder="0" step="1" />
+              </div>
+              <div class="form-group action-group">
+                <button type="button" class="btn-add" (click)="addStock()" [disabled]="stockForm.invalid">
+                  <i class="fa-solid fa-plus"></i> إضافة
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closeStockModal()">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== Modal: Image Management ==================== -->
+  @if (showImageModal) {
+    <div class="modal-overlay" (click)="closeImageModal()">
+      <div class="modal-card modal-card-large" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fa-solid fa-image"></i>
+            <h2>إدارة الصور — {{ selectedProductName }}</h2>
+          </div>
+          <button class="modal-close" (click)="closeImageModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body">
+          @if (currentImages.length > 0) {
+            <div class="images-grid">
+              @for (image of currentImages; track image.fileName) {
+                <div class="image-card" [class.main-image]="image.isMain">
+                  <img
+                    [src]="'/api/app/images/' + image.fileName"
+                    [alt]="image.fileName"
+                  />
+                  <div class="image-overlay">
+                    @if (!image.isMain) {
+                      <button class="btn-set-main" (click)="setMainImage(image.fileName!)" title="تعيين كصورة رئيسية">
+                        <i class="fa-solid fa-star"></i>
+                      </button>
+                    }
+                    <button class="btn-delete-image" (click)="removeImage(image.fileName!)" title="حذف">
+                      <i class="fa-solid fa-trash"></i>
+                    </button>
+                  </div>
+                  @if (image.isMain) {
+                    <div class="main-badge">
+                      <i class="fa-solid fa-crown"></i> رئيسية
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-list">
+              <i class="fa-solid fa-images"></i>
+              <p>لا توجد صور مضافة بعد</p>
+            </div>
+          }
+
+          <div class="upload-section">
+            <h4><i class="fa-solid fa-cloud-upload-alt"></i> رفع صور جديدة</h4>
+            <div class="file-upload-area" (click)="editFileInput.click()">
+              <input type="file" #editFileInput multiple accept="image/*"
+                (change)="onEditFileSelected($event)" style="display: none" />
+              <i class="fa-solid fa-cloud-upload-alt"></i>
+              <p>انقر هنا لاختيار الصور</p>
+              <small>يدعم JPG, PNG, GIF — حد أقصى 5MB لكل صورة</small>
+            </div>
+            @if (imageUploading) {
+              <div class="uploading-indicator">
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                <span>جاري رفع الصور...</span>
+              </div>
+            }
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closeImageModal()">إغلاق</button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- ==================== Delete Confirmation ==================== -->
+  @if (showDeleteConfirm) {
+    <div class="modal-overlay" (click)="cancelDelete()">
+      <div class="modal-card modal--sm" (click)="$event.stopPropagation()">
+        <div class="delete-icon-wrapper">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3>تأكيد الحذف</h3>
+        <p>هل أنت متأكد من حذف هذا المنتج؟ سيتم حذف جميع الأسعار والمخزون والصور المرتبطة به.</p>
+        <div class="modal-footer-centered">
+          <button class="btn-cancel" (click)="cancelDelete()">تراجع</button>
+          <button class="btn-danger-confirm" (click)="doDelete()">نعم، احذف</button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

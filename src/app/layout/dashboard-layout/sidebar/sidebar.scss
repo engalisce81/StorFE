@@ -1,0 +1,222 @@
+@import url('https://fonts.googleapis.com/css2?family=Marhey:wght@596&family=Rubik:wght@300;400;500;600;700&display=swap');
+
+// ── Brand Variables ──────────────────────────────────
+$brand-500:    #A6815E;
+$brand-700:    #8B6A4C;
+$brand-300:    #E8D9C9;
+
+$surface-900:  #1C1916;
+$surface-700:  #2B2621;
+$surface-600:  #332D27;
+$surface-400:  #4A423A;
+
+$text-100:     #FFFFFF;
+$text-200:     #E0E0E0;
+$text-400:     #9E9E9E;
+$text-600:     #6E6860;
+
+$error:        #EF5350;
+
+$radius-md:    0.5rem;
+$radius-lg:    0.75rem;
+$radius-full:  9999px;
+
+$shadow-brand: 0 4px 14px rgba(166, 129, 94, 0.35);
+
+// ── Sidebar ──────────────────────────────────────────
+.sidebar {
+  width: 270px;
+  height: 100vh;           // تغيير من min-height إلى height ثابت
+  background: $surface-900;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Rubik', sans-serif;
+  direction: rtl;
+  transition: width 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+  position: fixed;         // جعل الوضعية ثابتة
+  top: 0;
+  right: 0;                // بما أن الاتجاه RTL، نثبتها على اليمين
+  bottom: 0;
+  z-index: 1000;           // للتأكد من بقائها فوق أي محتوى آخر
+  overflow: hidden;
+  box-shadow: 4px 0 24px rgba(0, 0, 0, 0.45);
+
+  &.collapsed {
+    width: 72px;
+    // ... باقي الكود الخاص بالـ collapsed كما هو
+  }
+}
+
+// ── Toggle Button ────────────────────────────────────
+.toggle-btn {
+  position: absolute;
+  top: 20px;
+  left: -13px;
+  width: 26px;
+  height: 26px;
+  background: $brand-500;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  border: none;
+  color: $text-100;
+  z-index: 10;
+  box-shadow: 0 0 10px rgba(166, 129, 94, 0.45);
+  transition: background 0.15s, transform 0.15s;
+
+  i {
+    font-size: 11px;
+    transition: transform 0.35s ease;
+  }
+
+  &:hover {
+    background: $brand-300;
+    transform: scale(1.1);
+  }
+}
+
+// ── Logo Full ────────────────────────────────────────
+.logo {
+  text-align: center;
+  padding: 28px 16px 22px;
+  border-bottom: 1px solid $surface-700;
+  flex-shrink: 0;
+
+  .logo-ar {
+    font-family: 'Marhey', sans-serif;
+    font-size: 2.6rem;
+    color: $brand-500;
+    line-height: 1;
+  }
+
+  .logo-en {
+    font-size: 0.72rem;
+    letter-spacing: 0.35em;
+    color: $text-600;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+}
+
+// ── Logo Mini ────────────────────────────────────────
+.logo-mini {
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-bottom: 1px solid $surface-700;
+  flex-shrink: 0;
+
+  span {
+    color: $brand-500;
+    font-family: 'Marhey', sans-serif;
+    font-size: 1.8rem;
+  }
+}
+
+// ── Nav ──────────────────────────────────────────────
+.nav {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 10px 0;
+
+  &::-webkit-scrollbar        { width: 4px; }
+  &::-webkit-scrollbar-track  { background: transparent; }
+  &::-webkit-scrollbar-thumb  { background: $surface-400; border-radius: $radius-full; }
+}
+
+// ── Nav Item ─────────────────────────────────────────
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 0 16px;
+  height: 50px;
+  cursor: pointer;
+  border-radius: 13px;
+  margin: 2px 8px;
+  color: $text-400;
+  text-decoration: none; // مهم جداً لأننا استخدمنا <a>
+  font-family: 'Rubik', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  direction: rtl;
+  white-space: nowrap;
+  position: relative;
+  width: calc(100% - 16px);
+  transition: all 0.15s ease;
+
+  &:hover {
+    background: $surface-700;
+    color: $text-200;
+  }
+
+  &.active { // سيتم تفعيله تلقائياً بواسطة routerLinkActive
+    background: linear-gradient(135deg, $brand-500 0%, $brand-700 100%);
+    color: $text-100 !important;
+    box-shadow: $shadow-brand;
+    
+    .nav-icon { color: $text-100; }
+  }
+
+  &.accent:not(.active) {
+    color: $brand-500;
+  }
+}
+
+// ── Nav Icon (Font Awesome) ──────────────────────────
+.nav-icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+// ── Nav Label ────────────────────────────────────────
+.nav-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ── Logout ───────────────────────────────────────────
+.logout-section {
+  border-top: 1px solid $surface-700;
+  padding: 14px 8px;
+  flex-shrink: 0;
+}
+
+.logout-btn {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  width: 100%;
+  padding: 0 16px;
+  height: 46px;
+  border-radius: $radius-lg;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: $error;
+  font-family: 'Rubik', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 500;
+  direction: rtl;
+  white-space: nowrap;
+  overflow: hidden;
+  transition: background 0.15s, transform 0.15s;
+
+  &:hover {
+    background: rgba(244, 67, 54, 0.08);
+    transform: translateX(-2px);
+  }
+}
+
+.logout-icon {
+  font-size: 1rem;
+  width: 20px;
+  text-align: center;
+  flex-shrink: 0;
+}

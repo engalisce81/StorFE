@@ -1,0 +1,64 @@
+<!-- page-header.html -->
+<div class="page-header">
+  <div class="page-header__title">
+    <div class="page-header__icon" [style.background]="iconBgColor">
+      <i [class]="iconClass"></i>
+    </div>
+    <div>
+      <h1>{{ title }}</h1>
+      <p *ngIf="description">{{ description }}</p>
+    </div>
+  </div>
+
+  <div class="page-header__actions">
+    @if (showDateRangeFilter) {
+      <div class="date-range">
+        <div class="date-input">
+          <i class="fa-solid fa-calendar"></i>
+          <input 
+            type="date" 
+            [(ngModel)]="fromDate" 
+            (change)="onDateChange()" 
+            placeholder="من" 
+          />
+        </div>
+        <span class="date-sep">-</span>
+        <div class="date-input">
+          <i class="fa-solid fa-calendar"></i>
+          <input 
+            type="date" 
+            [(ngModel)]="toDate" 
+            (change)="onDateChange()" 
+            placeholder="إلى" 
+          />
+        </div>
+        @if (fromDate || toDate) {
+          <button class="clear-date-btn" (click)="clearDates()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        }
+      </div>
+    }
+
+    @if (showSearch) {
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input 
+          type="text" 
+          [placeholder]="searchPlaceholder" 
+          (input)="onSearch($event)" 
+        />
+      </div>
+    }
+
+
+    @if (showAddButton) {
+      <button class="btn-add" (click)="onAdd()">
+        <i class="fa-solid fa-plus"></i>
+        <span>{{ addButtonText }}</span>
+      </button>
+    }
+
+    <ng-content select=".extra-actions"></ng-content>
+  </div>
+</div>

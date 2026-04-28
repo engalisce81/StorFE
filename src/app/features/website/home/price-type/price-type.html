@@ -1,0 +1,181 @@
+<!-- price-type.html -->
+<app-header/>
+<div class="price-type-page">
+  <app-page-header
+    title="إدارة أنواع الأسعار"
+    description="إدارة أنواع الأسعار المستخدمة في المنظومة"
+    iconClass="fa-solid fa-tag"
+    [showAddButton]="true"
+    addButtonText="إضافة نوع سعر"
+    [showDateRangeFilter]="false"
+    [showExportButton]="true"
+    exportButtonText="تصدير"
+    [isExporting]="isExporting"
+    searchPlaceholder="ابحث عن نوع سعر..."
+    (searchChange)="onSearch($event)"
+    (addClick)="openAdd()"
+    (exportClick)="onExport()"
+  ></app-page-header>
+
+  <div class="table-container">
+    <div class="table-wrap">
+      @if (loading) {
+        <div class="table-loading">
+          <i class="fa-solid fa-circle-notch fa-spin"></i>
+          <span>جاري جلب البيانات...</span>
+        </div>
+      }
+
+      @if (!loading && priceTypes.length === 0) {
+        <div class="table-empty">
+          <div class="empty-icon"><i class="fa-solid fa-tag"></i></div>
+          <p>لا توجد أنواع أسعار متاحة</p>
+        </div>
+      }
+
+      @if (!loading && priceTypes.length > 0) {
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th (click)="onSort('name')" style="cursor: pointer;">
+                <i class="fa-solid fa-tag"></i> اسم نوع السعر
+                @if (sortBy === 'name') {
+                  <i class="fa-solid" [class.fa-arrow-up]="sortDirection === 'asc'" [class.fa-arrow-down]="sortDirection === 'desc'"></i>
+                }
+              </th>
+              <th (click)="onSort('description')" style="cursor: pointer;">
+                <i class="fa-solid fa-align-left"></i> الوصف
+                @if (sortBy === 'description') {
+                  <i class="fa-solid" [class.fa-arrow-up]="sortDirection === 'asc'" [class.fa-arrow-down]="sortDirection === 'desc'"></i>
+                }
+              </th>
+              <th class="text-center">الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (priceType of priceTypes; track priceType.id; let i = $index) {
+              <tr class="fade-in">
+                <td class="td-index">{{ pageIndex * pageSize + i + 1 }}</td>
+                <td class="fw-bold">{{ priceType.name }}</td>
+                <td>{{ priceType.description || '-' }}</td>
+                <td class="td-actions">
+                  <button class="btn-action btn-edit" (click)="openEdit(priceType)" title="تعديل">
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+                  <button class="btn-action btn-delete" (click)="confirmDelete(priceType.id!)" title="حذف">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+
+        <div class="pagination-wrapper">
+          <div class="pagination-info">
+            إجمالي أنواع الأسعار: <strong>{{ totalCount }}</strong> — صفحة {{ pageIndex + 1 }} من {{ totalPages }}
+          </div>
+          <div class="pagination-buttons">
+            <button class="pagination-btn" (click)="changePage(0)" [disabled]="pageIndex === 0" title="الصفحة الأولى">
+              <i class="fa-solid fa-angles-right"></i>
+            </button>
+            <button class="pagination-btn" (click)="changePage(pageIndex - 1)" [disabled]="pageIndex === 0" title="السابق">
+              <i class="fa-solid fa-chevron-right"></i>
+            </button>
+            @for (p of visiblePages; track p) {
+              <button class="pagination-number" [class.active]="p === pageIndex" (click)="changePage(p)">
+                {{ p + 1 }}
+              </button>
+            }
+            <button class="pagination-btn" (click)="changePage(pageIndex + 1)" [disabled]="pageIndex >= totalPages - 1" title="التالي">
+              <i class="fa-solid fa-chevron-left"></i>
+            </button>
+            <button class="pagination-btn" (click)="changePage(totalPages - 1)" [disabled]="pageIndex >= totalPages - 1" title="الصفحة الأخيرة">
+              <i class="fa-solid fa-angles-left"></i>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+  </div>
+
+  <!-- Modal: Add / Edit Price Type -->
+  @if (showModal) {
+    <div class="modal-overlay" (click)="closeModal()">
+      <div class="modal-card" (click)="$event.stopPropagation()" [formGroup]="form">
+        <div class="modal-header">
+          <div class="modal-title">
+            <i class="fa-solid" [class.fa-plus-circle]="isAddMode" [class.fa-pen-to-square]="!isAddMode"></i>
+            <h2>{{ isAddMode ? 'إضافة نوع سعر جديد' : 'تعديل بيانات نوع السعر' }}</h2>
+          </div>
+          <button class="modal-close" (click)="closeModal()">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div class="modal-body grid-form">
+          <div class="form-group full-width" [class.error]="isInvalid('name')">
+            <label><i class="fa-solid fa-tag"></i> اسم نوع السعر <span class="required">*</span></label>
+            <input 
+              type="text" 
+              formControlName="name" 
+              placeholder="مثال: تجزئة - جملة - نصف جملة..."
+              autocomplete="off"
+            />
+            @if (isInvalid('name')) {
+              @if (form.get('name')?.errors?.['required']) {
+                <span class="err-msg">اسم نوع السعر مطلوب</span>
+              }
+              @if (form.get('name')?.errors?.['minlength']) {
+                <span class="err-msg">يجب أن يكون الاسم حرفين على الأقل</span>
+              }
+              @if (form.get('name')?.errors?.['maxlength']) {
+                <span class="err-msg">الاسم طويل جداً (حد أقصى 100 حرف)</span>
+              }
+            }
+          </div>
+
+          <div class="form-group full-width">
+            <label><i class="fa-solid fa-align-left"></i> الوصف (اختياري)</label>
+            <textarea 
+              formControlName="description" 
+              placeholder="وصف مختصر لنوع السعر..."
+              rows="3"
+              autocomplete="off"
+            ></textarea>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn-cancel" (click)="closeModal()">إلغاء</button>
+          <button class="btn-save" (click)="submit()" [disabled]="submitting">
+            @if (submitting) {
+              <i class="fa-solid fa-spinner fa-spin"></i>
+            } @else {
+              <i class="fa-solid fa-check"></i>
+            }
+            {{ isAddMode ? 'إضافة نوع السعر' : 'حفظ التعديلات' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Delete Confirmation Modal -->
+  @if (showDeleteConfirm) {
+    <div class="modal-overlay" (click)="cancelDelete()">
+      <div class="modal-card modal--sm" (click)="$event.stopPropagation()">
+        <div class="delete-icon-wrapper">
+          <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3>تأكيد الحذف</h3>
+        <p>هل أنت متأكد من حذف نوع السعر هذا؟ لا يمكن التراجع عن هذا الإجراء.</p>
+        <div class="modal-footer-centered">
+          <button class="btn-cancel" (click)="cancelDelete()">تراجع</button>
+          <button class="btn-danger-confirm" (click)="doDelete()">نعم، احذف</button>
+        </div>
+      </div>
+    </div>
+  }
+</div>
